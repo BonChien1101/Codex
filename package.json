@@ -1,0 +1,29 @@
+{
+  "name": "noti",
+  "private": true,
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:migrate": "node-pg-migrate up --migrations-dir services/api/migrations",
+    "db:seed": "node build/backend/api/seed-home.js",
+    "start:api": "node build/backend/api/main.js",
+    "start:worker": "node build/backend/worker/main.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.2.11",
+    "@nestjs/core": "11.2.11",
+    "@nestjs/platform-express": "11.2.11",
+    "bullmq": "5.81.6",
+    "node-pg-migrate": "7.6.1",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
+    "typescript": "5.9.3"
+  }
+}

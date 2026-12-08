@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiểm duyệt Cộng đồng | Noti Admin</title>
+  <link rel="stylesheet" href="/admin/moderation/moderation.css">
+  <script src="/admin/moderation/moderation.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="actions">
+        <strong>Noti Admin</strong>
+        <a href="/admin/operations" class="header-link">Thể lệ &amp; Thông báo</a>
+        <a href="/admin/deals" class="header-link">Biên tập Deal</a>
+        <a href="/admin/rewards" class="header-link">Kho quà &amp; Tồn kho</a>
+        <a href="/admin/reconciliation" class="header-link">Đối soát &amp; Khiếu nại</a>
+      </div>
+      <div id="account" hidden>
+        <span id="account-name"></span>
+        <button id="sign-out" type="button">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h1>Kiểm duyệt Cộng đồng</h1>
+    <section id="sign-in" class="panel" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Đăng nhập thử</h2>
+      <div class="actions">
+        <button type="button" value="demo-support" class="primary">Tài khoản Hỗ trợ</button>
+        <button type="button" value="demo-a">Tài khoản A</button>
+        <button type="button" value="demo-b">Tài khoản B</button>
+      </div>
+    </section>
+    <p id="status" role="status"></p>
+    <button id="refresh" type="button" hidden>Làm mới</button>
+    <div id="workspace" hidden>
+      <section class="panel" aria-labelledby="queue-title">
+        <h2 id="queue-title">Hàng đợi kiểm duyệt</h2>
+        <div id="queue"></div>
+      </section>
+      <section class="panel" aria-labelledby="history-title">
+        <h2 id="history-title">Nhật ký quyết định</h2>
+        <div id="history"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

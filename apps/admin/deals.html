@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biên tập &amp; Lên lịch Deal | Noti Admin</title>
+  <link rel="stylesheet" href="/admin/deals/deals.css">
+  <script src="/admin/deals/deals.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-nav">
+        <strong>Noti Admin</strong>
+        <nav aria-label="Điều hướng quản trị">
+          <a href="/admin/deals" aria-current="page">Biên tập Deal</a>
+          <a href="/admin/operations">Thể lệ &amp; Thông báo</a>
+          <a href="/admin/rewards">Kho quà &amp; Tồn kho</a>
+          <a href="/admin/reconciliation">Đối soát &amp; Khiếu nại</a>
+          <a href="/admin/moderation">Kiểm duyệt Cộng đồng</a>
+        </nav>
+      </div>
+      <div id="account" hidden>
+        <span id="account-name"></span>
+        <button id="sign-out" type="button">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h1>Biên tập và lên lịch deal</h1>
+    <section id="sign-in" class="panel" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Đăng nhập thử</h2>
+      <div class="actions">
+        <button type="button" value="demo-editor" class="primary">Biên tập viên mẫu</button>
+        <button type="button" value="demo-support">Tài khoản Hỗ trợ</button>
+        <button type="button" value="demo-a">Tài khoản A</button>
+        <button type="button" value="demo-b">Tài khoản B</button>
+      </div>
+    </section>
+
+    <p id="status" role="status"></p>
+    <div class="toolbar">
+      <button id="refresh" type="button" hidden>Làm mới</button>
+    </div>
+
+    <div id="workspace" hidden>
+      <section id="clock-panel" class="panel full-span" aria-labelledby="clock-title">
+        <h2 id="clock-title">Đồng hồ tham chiếu theo giờ local</h2>
+        <p class="byline">
+          Múi giờ trình duyệt: <strong id="local-tz"></strong> ·
+          Giờ hiệu lực máy chủ: <strong id="clock-now"></strong>
+        </p>
+        <div class="clock-controls">
+          <label for="clock-input">Đặt giờ kiểm thử (giờ local)
+            <input id="clock-input" type="datetime-local">
+          </label>
+          <div class="actions">
+            <button id="apply-clock" type="button" class="primary">Áp dụng giờ kiểm thử</button>
+            <button id="advance-30m" type="button">+30 phút</button>
+            <button id="advance-2h" type="button">+2 giờ</button>
+            <button id="real-clock" type="button">Dùng giờ thực</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="editor-panel" class="panel" aria-labelledby="form-heading">
+        <div class="section-head">
+          <h2 id="form-heading">Đăng hoặc lên lịch ưu đãi mới</h2>
+          <button id="cancel-edit" type="button" hidden>Tạo ưu đãi mới</button>
+        </div>
+        <form id="deal-form">
+          <div class="field-grid">
+            <label for="field-kind">Loại ưu đãi
+              <select id="field-kind">
+                <option value="deal">Deal sản phẩm</option>
+                <option value="voucher">Mã giảm giá (Voucher)</option>
+              </select>
+            </label>
+            <label for="field-id">Mã định danh ưu đãi
+              <input id="field-id" type="text" maxlength="80" placeholder="Để trống để tạo tự động">
+            </label>
+          </div>
+
+          <label for="field-title">Tiêu đề ưu đãi
+            <input id="field-title" type="text" required maxlength="160" placeholder="Ví dụ: Máy sấy tóc ion âm săn sale">
+          </label>
+
+          <label for="field-description">Mô tả ưu đãi
+            <textarea id="field-description" rows="2" required maxlength="500" placeholder="Tóm tắt ngắn gọn quy cách và mức ưu đãi"></textarea>
+          </label>
+
+          <div class="field-grid">
+            <label for="field-marketplace">Sàn áp dụng
+              <select id="field-marketplace" required></select>
+            </label>
+            <label for="field-category">Danh mục ưu đãi
+              <select id="field-category" required></select>
+            </label>
+          </div>
+
+          <div id="deal-only-fields" class="field-grid">
+            <label for="field-price">Giá ưu đãi (₫)
+              <input id="field-price" type="number" min="0" max="1000000000" step="1" value="159000">
+            </label>
+            <label for="field-affiliate-url">Liên kết sản phẩm trên sàn
+              <input id="field-affiliate-url" type="url" placeholder="https://shopee.vn/product/1001/2001">
+            </label>
+          </div>
+
+          <div id="voucher-only-fields" hidden>
+            <label for="field-voucher-code">Mã voucher
+              <input id="field-voucher-code" type="text" maxlength="40" placeholder="Ví dụ: NOTIFLASH50">
+            </label>
+          </div>
+
+          <label for="field-terms">Điều kiện áp dụng
+            <textarea id="field-terms" rows="2" maxlength="1000" placeholder="Điều kiện gian hàng, số lượt dùng hoặc khung giờ"></textarea>
+          </label>
+
+          <div class="field-grid">
+            <label for="field-starts-at">Thời điểm mở hiển thị (giờ local)
+              <input id="field-starts-at" type="datetime-local" required>
+            </label>
+            <label for="field-hide-at">Thời điểm tự động ẩn (giờ local, tùy chọn)
+              <input id="field-hide-at" type="datetime-local">
+            </label>
+          </div>
+
+          <div class="field-grid">
+            <label for="field-expires-at">Thời điểm hết hạn ưu đãi (giờ local)
+              <input id="field-expires-at" type="datetime-local" required>
+            </label>
+            <label for="field-sort-order">Thứ tự hiển thị
+              <input id="field-sort-order" type="number" min="-1000" max="10000" step="1" value="0">
+            </label>
+          </div>
+
+          <label class="checkbox-row" for="field-hidden">
+            <input id="field-hidden" type="checkbox">
+            <span>Ẩn ngay sau khi lưu</span>
+          </label>
+
+          <label for="field-note">Ghi chú nhật ký biên tập
+            <textarea id="field-note" rows="2" required maxlength="500" placeholder="Nêu rõ lý do đăng, lên lịch hoặc điều chỉnh nội dung"></textarea>
+          </label>
+
+          <button id="submit-offer" type="submit" class="primary">Lưu ưu đãi</button>
+        </form>
+      </section>
+
+      <div class="right-column">
+        <section id="offers-panel" class="panel" aria-labelledby="offers-title">
+          <div class="section-head">
+            <h2 id="offers-title">Danh sách ưu đãi</h2>
+            <label class="inline-filter" for="status-filter">Trạng thái
+              <select id="status-filter">
+                <option value="all">Tất cả</option>
+                <option value="active">Đang mở</option>
+                <option value="scheduled">Đã lên lịch</option>
+                <option value="expired">Đã hết hạn</option>
+                <option value="hidden">Đã ẩn</option>
+              </select>
+            </label>
+          </div>
+          <div id="offers-list"></div>
+        </section>
+
+        <section id="history-panel" class="panel" aria-labelledby="history-title">
+          <h2 id="history-title">Nhật ký biên tập nội dung</h2>
+          <div id="history-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
+

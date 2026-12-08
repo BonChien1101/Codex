@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cấu hình Thể lệ &amp; Thông báo | Noti Admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/admin/operations/operations.css">
+  <script src="/admin/operations/operations.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-nav">
+        <strong>Noti Admin</strong>
+        <nav aria-label="Điều hướng quản trị">
+          <a href="/admin/operations" aria-current="page">Thể lệ &amp; Thông báo</a>
+          <a href="/admin/rewards">Kho quà &amp; Tồn kho</a>
+          <a href="/admin/deals">Biên tập Deal</a>
+          <a href="/admin/reconciliation">Đối soát &amp; Khiếu nại</a>
+          <a href="/admin/moderation">Kiểm duyệt Cộng đồng</a>
+        </nav>
+      </div>
+      <div id="account" hidden>
+        <span id="account-name"></span>
+        <button id="sign-out" type="button">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Cấu hình thể lệ và thông báo</h1>
+
+    <section id="sign-in" class="panel" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Đăng nhập thử</h2>
+      <div class="actions">
+        <button type="button" value="demo-operator" class="primary">Vận hành mẫu</button>
+        <button type="button" value="demo-editor">Biên tập viên mẫu</button>
+        <button type="button" value="demo-support">Tài khoản Hỗ trợ</button>
+        <button type="button" value="demo-a">Tài khoản A</button>
+        <button type="button" value="demo-b">Tài khoản B</button>
+      </div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div id="toolbar" class="toolbar" hidden>
+      <div class="actions">
+        <button id="refresh" type="button">Làm mới dữ liệu</button>
+        <button id="reset-mock" type="button">Khôi phục cấu hình mẫu v1</button>
+      </div>
+    </div>
+
+    <div id="workspace" hidden>
+      <section class="panel full-span" aria-labelledby="summary-heading">
+        <div class="section-head">
+          <h2 id="summary-heading">Tổng quan phiên bản thể lệ và điều phối thông báo local</h2>
+          <span id="server-time" class="byline"></span>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Chương trình thể lệ</span>
+            <strong id="kpi-programs">0</strong>
+            <span id="kpi-rule-versions" class="byline">0 phiên bản đã xuất bản</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lượt giữ thể lệ đã bắt đầu</span>
+            <strong id="kpi-locked-turns">0</strong>
+            <span class="byline">Không bị đổi thể lệ giữa chừng</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lượt áp dụng bản hiện hành</span>
+            <strong id="kpi-current-turns">0</strong>
+            <span class="byline">Gắn phiên bản mới nhất khi bắt đầu</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Cấu hình Push &amp; Nhật ký</span>
+            <strong id="kpi-push-version">v1</strong>
+            <span id="kpi-logs" class="byline">0 bản ghi nhật ký quản trị</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="rule-panel" class="panel" aria-labelledby="rule-heading">
+        <div class="section-head">
+          <h2 id="rule-heading">Xuất bản phiên bản thể lệ chiến dịch</h2>
+          <span id="active-rule-badge" class="badge badge-active">Thể lệ v1</span>
+        </div>
+
+        <form id="rule-form">
+          <label for="program-select">Chương trình vận hành
+            <select id="program-select">
+              <option value="daily-missions">Nhiệm vụ hằng ngày</option>
+              <option value="friend-referrals">Giới thiệu bạn bè</option>
+              <option value="deal-shares">Chia sẻ deal có thưởng (Bảng vàng)</option>
+              <option value="daily-checkin">Điểm danh tuần &amp; Hạng thành viên</option>
+              <option value="community-missions">Nhiệm vụ cộng đồng</option>
+              <option value="reward-events">Sự kiện có thưởng (Mini-game)</option>
+            </select>
+          </label>
+
+          <div id="program-versions" class="badge-group" aria-label="Lịch sử phiên bản thể lệ"></div>
+          <p id="program-hint" class="info-box"></p>
+
+          <div id="program-fields" class="dynamic-fields"></div>
+
+          <label for="rule-note">Ghi chú nhật ký xuất bản thể lệ (bắt buộc)
+            <input id="rule-note" type="text" required maxlength="500" placeholder="Lý do điều chỉnh mức thưởng, ngưỡng điểm hoặc mục tiêu của phiên bản mới">
+          </label>
+
+          <div class="actions">
+            <button id="submit-rule" type="submit" class="primary">Xuất bản phiên bản thể lệ mới</button>
+          </div>
+        </form>
+
+        <div class="subsection">
+          <div class="section-head">
+            <h3 id="participations-heading">Đối chiếu lượt đã bắt đầu và lượt mới</h3>
+            <span id="participations-count" class="byline"></span>
+          </div>
+          <div id="participations-list"></div>
+        </div>
+      </section>
+
+      <div class="right-column">
+        <section class="panel" aria-labelledby="notif-heading">
+          <div class="section-head">
+            <h2 id="notif-heading">Cấu hình gửi thông báo Deal Feed trên local</h2>
+            <span id="notif-version-badge" class="badge badge-active">Push v1</span>
+          </div>
+
+          <div id="notif-versions" class="badge-group" aria-label="Phiên bản cấu hình thông báo"></div>
+
+          <form id="notification-form">
+            <label class="checkbox-row" for="notif-dispatch-enabled">
+              <input id="notif-dispatch-enabled" type="checkbox" checked>
+              <span>Bật phát thông báo Deal Feed toàn cục qua Mock Push Provider</span>
+            </label>
+
+            <label for="notif-delivery-policy">Chính sách lọc mức thông báo
+              <select id="notif-delivery-policy">
+                <option value="respect_member_level">Tôn trọng mức cảnh báo từng thành viên (Tất cả / Nổi bật)</option>
+                <option value="priority_only">Chỉ phát thông báo deal nổi bật (chặn tin thường toàn cục)</option>
+              </select>
+            </label>
+
+            <fieldset class="category-fieldset">
+              <legend>Danh mục cho phép gửi thông báo</legend>
+              <div id="notif-categories" class="checkbox-grid"></div>
+            </fieldset>
+
+            <label for="notif-title-prefix">Tiền tố tiêu đề thông báo (tùy chọn, tối đa 40 ký tự)
+              <input id="notif-title-prefix" type="text" maxlength="40" placeholder="Ví dụ: [Canh sale] hoặc để trống">
+            </label>
+
+            <label for="notif-note">Ghi chú nhật ký cấu hình thông báo (bắt buộc)
+              <input id="notif-note" type="text" required maxlength="500" placeholder="Lý do cập nhật công tắc, mức lọc hoặc danh mục gửi push">
+            </label>
+
+            <div class="actions">
+              <button id="submit-notif-config" type="submit" class="primary">Lưu cấu hình thông báo mới</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-labelledby="verify-heading">
+          <div class="section-head">
+            <h2 id="verify-heading">Xác minh cấu hình qua Mock Push Provider</h2>
+            <span class="byline">Không cần API key đối tác</span>
+          </div>
+
+          <form id="verify-form">
+            <label for="verify-deal">Deal kiểm tra gửi thông báo
+              <select id="verify-deal"></select>
+            </label>
+
+            <label class="checkbox-row" for="verify-priority">
+              <input id="verify-priority" type="checkbox" checked>
+              <span>Đánh dấu là Deal nổi bật (priority)</span>
+            </label>
+
+            <label for="verify-note">Ghi chú nhật ký kiểm tra Mock Push (bắt buộc)
+              <input id="verify-note" type="text" required maxlength="500" placeholder="Mục đích phát thử hoặc đối chiếu chính sách lọc người nhận">
+            </label>
+
+            <div class="actions">
+              <button id="submit-verify" type="submit" class="primary">Phát thử qua Mock Push Provider</button>
+              <button id="replay-verify" type="button" hidden>Phát lại cùng mã sự kiện</button>
+            </div>
+          </form>
+
+          <div id="verify-result" class="verify-box" hidden aria-live="polite"></div>
+
+          <div class="subsection">
+            <div class="section-head">
+              <h3>Tài khoản thành viên mẫu trên local</h3>
+              <span id="subscribers-count" class="byline"></span>
+            </div>
+            <div id="subscribers-list"></div>
+          </div>
+
+          <div class="subsection">
+            <div class="section-head">
+              <h3>Sự kiện Mock Push gần đây</h3>
+              <span id="dispatches-count" class="byline"></span>
+            </div>
+            <div id="dispatches-list"></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel full-span" aria-labelledby="history-heading">
+        <div class="section-head">
+          <h2 id="history-heading">Nhật ký quản trị thể lệ và thông báo</h2>
+          <span id="history-count" class="byline"></span>
+        </div>
+
+        <form id="history-filter-form" class="inline-filter-grid">
+          <label for="history-scope">Phạm vi cấu hình
+            <select id="history-scope">
+              <option value="all">Tất cả thao tác vận hành</option>
+              <option value="rule">Xuất bản thể lệ chiến dịch</option>
+              <option value="notification">Cấu hình &amp; kiểm tra thông báo</option>
+            </select>
+          </label>
+          <label for="history-q">Từ khóa nhật ký
+            <input id="history-q" type="search" maxlength="120" placeholder="Chương trình, tiêu đề, người thao tác hoặc ghi chú">
+          </label>
+          <div class="actions">
+            <button type="submit">Lọc nhật ký</button>
+            <button id="reset-history-filter" type="button">Xóa lọc</button>
+          </div>
+        </form>
+
+        <div id="history-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
+

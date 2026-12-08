@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="noti_widget_name">Lối tắt Noti</string>
+    <string name="noti_widget_create_link">Tạo link</string>
+    <string name="noti_widget_marketplace">Mở sàn mẫu</string>
+</resources>

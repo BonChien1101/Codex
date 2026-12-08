@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đối soát Đơn &amp; Khiếu nại | Noti Admin</title>
+  <link rel="stylesheet" href="/admin/reconciliation/reconciliation.css">
+  <script src="/admin/reconciliation/reconciliation.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-nav">
+        <strong>Noti Admin</strong>
+        <nav aria-label="Điều hướng quản trị">
+          <a href="/admin/reconciliation" aria-current="page">Đối soát &amp; Khiếu nại</a>
+          <a href="/admin/operations">Thể lệ &amp; Thông báo</a>
+          <a href="/admin/rewards">Kho quà &amp; Tồn kho</a>
+          <a href="/admin/deals">Biên tập Deal</a>
+          <a href="/admin/moderation">Kiểm duyệt Cộng đồng</a>
+        </nav>
+      </div>
+      <div id="account" hidden>
+        <span id="account-name"></span>
+        <button id="sign-out" type="button">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>Đối soát đơn và xử lý khiếu nại</h1>
+
+    <section id="sign-in" class="panel" aria-labelledby="sign-in-title">
+      <h2 id="sign-in-title">Đăng nhập thử</h2>
+      <div class="actions">
+        <button type="button" value="demo-support" class="primary">Tài khoản Hỗ trợ</button>
+        <button type="button" value="demo-editor">Biên tập viên mẫu</button>
+        <button type="button" value="demo-a">Tài khoản A</button>
+        <button type="button" value="demo-b">Tài khoản B</button>
+        <button type="button" value="demo-c">Tài khoản C</button>
+      </div>
+    </section>
+
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <div id="toolbar" class="toolbar" hidden>
+      <div class="tab-bar" role="tablist" aria-label="Khu vực nghiệp vụ hỗ trợ">
+        <button
+          id="tab-orders"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-orders"
+        >
+          Đối soát đơn tích điểm
+        </button>
+        <button
+          id="tab-complaints"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-complaints"
+          tabindex="-1"
+        >
+          Hồ sơ khiếu nại
+        </button>
+      </div>
+      <div class="actions">
+        <button id="refresh" type="button">Làm mới dữ liệu</button>
+      </div>
+    </div>
+
+    <div id="workspace" hidden>
+      <section
+        id="panel-orders"
+        class="tab-section"
+        role="tabpanel"
+        aria-labelledby="tab-orders"
+      >
+        <div class="split-grid">
+          <div class="panel">
+            <div class="section-head">
+              <h2>Tìm và lọc dòng đơn</h2>
+              <span id="orders-count" class="byline"></span>
+            </div>
+            <form id="order-filter-form" class="filter-form">
+              <label for="order-search">Từ khóa đơn hoặc tài khoản
+                <input
+                  id="order-search"
+                  type="search"
+                  maxlength="120"
+                  placeholder="Mã đơn, sản phẩm, tên tài khoản, mã lượt nhấp hoặc KN-…"
+                >
+              </label>
+              <div class="field-grid">
+                <label for="order-marketplace">Sàn
+                  <select id="order-marketplace">
+                    <option value="all">Tất cả sàn</option>
+                    <option value="shopee">Shopee</option>
+                    <option value="lazada">Lazada</option>
+                    <option value="tiktok-shop">TikTok Shop</option>
+                  </select>
+                </label>
+                <label for="order-status">Trạng thái dòng đơn
+                  <select id="order-status">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="pending">Chờ duyệt</option>
+                    <option value="approved">Đã duyệt điểm</option>
+                    <option value="rejected">Bị từ chối</option>
+                    <option value="returned">Đã hoàn hàng</option>
+                    <option value="unmatched">Chưa khớp lượt nhấp</option>
+                  </select>
+                </label>
+              </div>
+              <div class="actions">
+                <button type="submit" class="primary">Tìm đơn</button>
+                <button id="reset-order-filter" type="button">Xóa lọc</button>
+              </div>
+            </form>
+
+            <div id="orders-list" class="record-list" aria-live="polite"></div>
+          </div>
+
+          <div id="order-detail-panel" class="panel" aria-live="polite">
+            <h2>Chi tiết dòng đơn &amp; sự kiện đối tác mock</h2>
+            <p class="byline">Chọn một dòng đơn ở danh sách bên trái để đọc sự kiện mock, đối soát và truy vết bút toán Ví điểm.</p>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="panel-complaints"
+        class="tab-section"
+        role="tabpanel"
+        aria-labelledby="tab-complaints"
+        hidden
+      >
+        <div class="split-grid">
+          <div class="panel">
+            <div class="section-head">
+              <h2>Tìm và lọc hồ sơ khiếu nại</h2>
+              <span id="complaints-count" class="byline"></span>
+            </div>
+            <form id="complaint-filter-form" class="filter-form">
+              <label for="complaint-search">Từ khóa hồ sơ
+                <input
+                  id="complaint-search"
+                  type="search"
+                  maxlength="120"
+                  placeholder="Mã KN-…, mã đơn, tên quà hoặc tên chủ hồ sơ"
+                >
+              </label>
+              <div class="field-grid">
+                <label for="complaint-kind">Loại khiếu nại
+                  <select id="complaint-kind">
+                    <option value="all">Tất cả loại</option>
+                    <option value="order">Khiếu nại đơn</option>
+                    <option value="gift">Khiếu nại quà</option>
+                  </select>
+                </label>
+                <label for="complaint-marketplace">Sàn
+                  <select id="complaint-marketplace">
+                    <option value="all">Tất cả sàn</option>
+                    <option value="shopee">Shopee</option>
+                    <option value="lazada">Lazada</option>
+                    <option value="tiktok-shop">TikTok Shop</option>
+                  </select>
+                </label>
+              </div>
+              <label for="complaint-status">Trạng thái xử lý
+                <select id="complaint-status">
+                  <option value="all">Tất cả trạng thái</option>
+                  <option value="submitted">Đã gửi</option>
+                  <option value="under_review">Đang kiểm tra</option>
+                  <option value="evidence_requested">Cần bổ sung minh chứng</option>
+                  <option value="evidence_received">Đã bổ sung minh chứng</option>
+                  <option value="resolved">Đã có kết luận</option>
+                </select>
+              </label>
+              <div class="actions">
+                <button type="submit" class="primary">Tìm hồ sơ</button>
+                <button id="reset-complaint-filter" type="button">Xóa lọc</button>
+              </div>
+            </form>
+
+            <div id="complaints-list" class="record-list" aria-live="polite"></div>
+          </div>
+
+          <div id="complaint-detail-panel" class="panel" aria-live="polite">
+            <h2>Chi tiết hồ sơ, minh chứng &amp; kết luận</h2>
+            <p class="byline">Chọn một hồ sơ khiếu nại ở danh sách bên trái để xem tệp minh chứng riêng tư, phản hồi hoặc duyệt bút toán bù trừ.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="history-panel" class="panel" aria-labelledby="history-title">
+        <div class="section-head">
+          <h2 id="history-title">Nhật ký đối soát và xử lý khiếu nại</h2>
+          <form id="history-filter-form" class="inline-filter-bar">
+            <label for="history-search">Tra cứu nhật ký
+              <input
+                id="history-search"
+                type="search"
+                maxlength="120"
+                placeholder="Mã đơn, KN-…, sự kiện, người thao tác hoặc ghi chú"
+              >
+            </label>
+            <label for="history-kind">Đối tượng
+              <select id="history-kind">
+                <option value="all">Tất cả đối tượng</option>
+                <option value="order_line">Dòng đơn</option>
+                <option value="complaint">Hồ sơ khiếu nại</option>
+              </select>
+            </label>
+            <button type="submit">Lọc nhật ký</button>
+          </form>
+        </div>
+        <div id="history-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

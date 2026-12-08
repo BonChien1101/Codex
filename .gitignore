@@ -3,3 +3,4 @@
 *.tar.gz
 test-artifacts/
 node_modules/
+/build/

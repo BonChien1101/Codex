@@ -1,0 +1,88 @@
+name: noti
+
+x-backend: &backend
+  image: noti-backend:local
+  pull_policy: never
+  init: true
+
+x-database-url: &database-url postgresql://noti:noti-local@postgres:5432/noti
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: noti
+      POSTGRES_USER: noti
+      POSTGRES_PASSWORD: noti-local
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, noti, -d, noti]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, 'yes', --maxmemory-policy, noeviction]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *backend
+    build: .
+    pull_policy: missing
+    command: [npm, run, db:migrate]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    <<: *backend
+    command: [npm, run, db:seed]
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    <<: *backend
+    command: [node, build/backend/api/main.js]
+    environment:
+      DATABASE_URL: *database-url
+      REDIS_HOST: redis
+      NOTI_AUTH_PROVIDER: mock
+      NOTI_AFFILIATE_RETURN_POLICY: ${NOTI_AFFILIATE_RETURN_POLICY:-carry-debt}
+    ports:
+      - '127.0.0.1:${NOTI_API_PORT:-3000}:3000'
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  worker:
+    <<: *backend
+    command: [node, build/backend/worker/main.js]
+    environment:
+      REDIS_HOST: redis
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  redis-data:

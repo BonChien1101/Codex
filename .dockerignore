@@ -1,0 +1,9 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!services/
+!services/**
+!apps/
+!apps/admin/
+!apps/admin/**
