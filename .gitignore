@@ -4,3 +4,4 @@
 test-artifacts/
 node_modules/
 /build/
+/releases/

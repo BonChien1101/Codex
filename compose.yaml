@@ -62,7 +62,7 @@ services:
       NOTI_AUTH_PROVIDER: mock
       NOTI_AFFILIATE_RETURN_POLICY: ${NOTI_AFFILIATE_RETURN_POLICY:-carry-debt}
     ports:
-      - '127.0.0.1:${NOTI_API_PORT:-3000}:3000'
+      - '${NOTI_API_BIND:-0.0.0.0}:${NOTI_API_PORT:-3000}:3000'
     depends_on:
       seed:
         condition: service_completed_successfully

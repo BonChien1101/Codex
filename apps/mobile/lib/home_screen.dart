@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'account_panel.dart';
 import 'affiliate_purchase_screen.dart';
+import 'api_server_dialog.dart';
 import 'assistant_screen.dart';
 import 'auth_session.dart';
 import 'browse_screen.dart';
@@ -20,10 +21,16 @@ import 'reward_events_screen.dart';
 import 'sale_clock_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.session, required this.api});
+  const HomeScreen({
+    super.key,
+    required this.session,
+    required this.api,
+    this.onApiServerChanged,
+  });
 
   final AuthSession session;
   final Dio api;
+  final VoidCallback? onApiServerChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +46,17 @@ class HomeScreen extends StatelessWidget {
           child: const Text('Deal Feed'),
         ),
         const _CommunityButton(),
+        IconButton(
+          tooltip: 'Máy chủ API',
+          onPressed: () async {
+            final changed = await ApiServerConfig.showConfigDialog(
+              context,
+              api,
+            );
+            if (changed) onApiServerChanged?.call();
+          },
+          icon: const Icon(Icons.dns_outlined),
+        ),
       ],
       children: [
         AccountPanel(session: session),

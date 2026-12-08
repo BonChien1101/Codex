@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'affiliate_purchase_screen.dart';
+import 'api_server_dialog.dart';
 import 'assistant_api.dart';
 import 'assistant_screen.dart';
 import 'auth_session.dart';
@@ -72,6 +73,7 @@ class _NotiAppState extends State<NotiApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _session = AuthSession(_api)..restore();
+    _restoreCustomApiUrl();
     _community = CommunityApi(_api, _session);
     _notifications = NotificationsApi(_api, _session);
     _shareInbox = ShareInbox((text) {
@@ -118,6 +120,13 @@ class _NotiAppState extends State<NotiApp> with WidgetsBindingObserver {
     _session.dispose();
     _api.close(force: true);
     super.dispose();
+  }
+
+  Future<void> _restoreCustomApiUrl() async {
+    final updated = await ApiServerConfig.restoreInto(_api);
+    if (!updated || !mounted) return;
+    setState(() {});
+    _session.restore();
   }
 
   static String? _widgetRoute(Uri uri) {
@@ -445,7 +454,15 @@ class _NotiAppState extends State<NotiApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: _session,
-      child: HomeScreen(session: _session, api: _api),
+      child: HomeScreen(
+        key: ValueKey(_api.options.baseUrl),
+        session: _session,
+        api: _api,
+        onApiServerChanged: () {
+          setState(() {});
+          _session.restore();
+        },
+      ),
       builder: (context, home) => MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Noti',
