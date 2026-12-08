@@ -1,0 +1,30 @@
+workflows:
+  ios-ipa-workflow:
+    name: Build Noti iOS IPA & Android APK
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: apps/mobile
+    environment:
+      flutter: 3.50.1
+      vars:
+        API_BASE_URL: http://192.168.41.36:3000
+    scripts:
+      - name: Install Flutter packages
+        script: flutter pub get
+      - name: Build iOS Release Bundle (unsigned for Sideloadly / AltStore)
+        script: |
+          flutter build ios --release --no-codesign --dart-define=API_BASE_URL="$API_BASE_URL"
+          mkdir -p dist build/ipa_stage/Payload
+          cp -R build/ios/iphoneos/Runner.app build/ipa_stage/Payload/Runner.app
+          (cd build/ipa_stage && zip -qry ../../dist/Noti-ios.ipa Payload)
+      - name: Build Android Release APK & AAB
+        script: |
+          flutter build apk --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          flutter build appbundle --release --dart-define=API_BASE_URL="$API_BASE_URL"
+          cp build/app/outputs/flutter-apk/app-release.apk dist/Noti-android.apk
+          cp build/app/outputs/bundle/release/app-release.aab dist/Noti-android.aab
+    artifacts:
+      - apps/mobile/dist/Noti-ios.ipa
+      - apps/mobile/dist/Noti-android.apk
+      - apps/mobile/dist/Noti-android.aab
+
