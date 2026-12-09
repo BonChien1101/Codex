@@ -1,14 +1,22 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ApiServerConfig {
   static const _storageKey = 'noti_custom_api_base_url';
-  static const defaultBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://127.0.0.1:3000',
-  );
+  static const _compiledBaseUrl = String.fromEnvironment('API_BASE_URL');
   static const _storage = FlutterSecureStorage();
+
+  static String get defaultBaseUrl {
+    if (_compiledBaseUrl.isNotEmpty) {
+      return _stripTrailingSlash(_compiledBaseUrl);
+    }
+    if (kIsWeb && Uri.base.path.startsWith('/app')) {
+      return _stripTrailingSlash(Uri.base.origin);
+    }
+    return 'http://127.0.0.1:3000';
+  }
 
   static Future<bool> restoreInto(Dio api) async {
     try {

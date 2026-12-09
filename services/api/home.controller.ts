@@ -1,4 +1,12 @@
-import { BadRequestException, Controller, Get, NotFoundException, Param, Query } from '@nestjs/common';
+import {
+  BadRequestException,
+  Controller,
+  Get,
+  NotFoundException,
+  Param,
+  Query,
+  Redirect,
+} from '@nestjs/common';
 
 import { Database } from './database';
 import { LoyaltyClock } from './loyalty/campaign-time';
@@ -64,6 +72,12 @@ export class HomeController {
     private readonly db: Database,
     private readonly clock: LoyaltyClock,
   ) {}
+
+  @Get()
+  @Redirect('/app/', 302)
+  rootRedirect() {
+    return { url: '/app/' };
+  }
 
   @Get('home')
   getHome() {

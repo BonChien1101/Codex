@@ -3,7 +3,14 @@ import { Client } from 'pg';
 import { seedReconciliationFixtures } from './reconciliation/reconciliation-seed-fixtures';
 
 async function seedHome() {
-  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  const url = process.env.DATABASE_URL ?? '';
+  const useSsl =
+    process.env.DATABASE_SSL === 'true' ||
+    /[?&]sslmode=(require|verify-full|verify-ca)\b/i.test(url);
+  const client = new Client({
+    connectionString: url || undefined,
+    ...(useSsl ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   await client.connect();
 
   try {

@@ -1,7 +1,11 @@
 import 'reflect-metadata';
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 import { AffiliateReconciliationService } from './affiliate/affiliate-reconciliation.service';
 import { AffiliateController } from './affiliate/affiliate.controller';
@@ -131,13 +135,34 @@ const mockAuthEnabled = process.env.NOTI_AUTH_PROVIDER === 'mock';
 class AppModule {}
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const extraOrigins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
   app.enableCors({
-    origin:
-      /^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/,
+    origin: (origin, callback) => {
+      if (
+        !origin ||
+        /^http:\/\/(localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/.test(
+          origin,
+        ) ||
+        /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin) ||
+        extraOrigins.includes(origin)
+      ) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
   });
+  const webAssets = join(__dirname, '../../../apps/web');
+  if (existsSync(join(webAssets, 'index.html'))) {
+    app.useStaticAssets(webAssets, { prefix: '/app/' });
+  }
   app.enableShutdownHooks();
-  await app.listen(3000, '0.0.0.0');
+  const port = Number(process.env.PORT) || 3000;
+  await app.listen(port, '0.0.0.0');
 }
 
 bootstrap().catch((error: unknown) => {

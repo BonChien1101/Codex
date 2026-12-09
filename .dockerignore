@@ -7,3 +7,5 @@
 !apps/
 !apps/admin/
 !apps/admin/**
+!apps/web/
+!apps/web/**
