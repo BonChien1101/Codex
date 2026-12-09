@@ -8,6 +8,7 @@
     "build": "tsc -p tsconfig.json",
     "db:migrate": "node-pg-migrate up --migrations-dir services/api/migrations",
     "db:seed": "node build/backend/api/seed-home.js",
+    "start": "node services/api/start-cloud.mjs",
     "start:api": "node build/backend/api/main.js",
     "start:worker": "node build/backend/worker/main.js"
   },
@@ -15,15 +16,14 @@
     "@nestjs/common": "11.2.11",
     "@nestjs/core": "11.2.11",
     "@nestjs/platform-express": "11.2.11",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.15.0",
     "bullmq": "5.81.6",
+    "embedded-postgres": "17.12.0-beta.19",
     "node-pg-migrate": "7.6.1",
     "pg": "8.23.1",
     "reflect-metadata": "0.2.2",
-    "rxjs": "7.8.2"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "@types/pg": "^8.15.0",
+    "rxjs": "7.8.2",
     "typescript": "5.9.3"
   }
 }
